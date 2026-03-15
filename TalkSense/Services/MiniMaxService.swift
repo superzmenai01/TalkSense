@@ -95,17 +95,18 @@ class MiniMaxService {
         ## 音頻特徵：
         \(featuresText)
 
-        請分析以下既性格維度：
-        1. 外向性 (Extraversion) - 內向定外向？
-        2. 穩定性 (Stability) - 情緒穩定定波動？
-        3. 開放性 (Openness) - 開放定保守？
-        4. 親和性 (Agreeableness) - 友善定獨立？
-        5. 責任感 (Conscientiousness) - 謹慎定隨意？
+        請用廣東話回覆，並嚴格跟隨以下格式：
 
-        請用廣東話回覆，並提供：
-        - 每個維度既分數 (0-100)
-        - 簡短既分析 (每個維度 1-2 句)
-        - 整體性格總結 (3-4 句)
+        外向性: [分數0-100]
+        穩定性: [分數0-100]
+        開放性: [分數0-100]
+        親和性: [分數0-100]
+        責任感: [分數0-100]
+
+        整體評估:
+        [呢度寫3-4句整體性格總結]
+
+        重要：請務必响每個維度既分數前面寫上「外向性:」「穩定性:」「開放性:」「親和性:」「責任感:」呢啲關鍵詞，方便解析。
         """
         
         sendChatRequest(prompt: prompt) { [weak self] result in
@@ -142,12 +143,59 @@ class MiniMaxService {
     
     // 解析 AI 回覆
     private func parsePersonalityResponse(_ response: String) -> PersonalityAnalysis {
+        // 嘗試從 AI 回覆中提取數值
+        var extraversion = 50
+        var stability = 50
+        var openness = 50
+        var agreeableness = 50
+        var conscientiousness = 50
+        
+        // 解析外向性
+        if let match = response.range(of: "外向性[^0-9]*(\\d+)", options: .regularExpression) {
+            let numberPart = response[match].filter { $0.isNumber }
+            if let value = Int(numberPart) {
+                extraversion = min(100, max(0, value))
+            }
+        }
+        
+        // 解析穩定性
+        if let match = response.range(of: "穩定性[^0-9]*(\\d+)", options: .regularExpression) {
+            let numberPart = response[match].filter { $0.isNumber }
+            if let value = Int(numberPart) {
+                stability = min(100, max(0, value))
+            }
+        }
+        
+        // 解析開放性
+        if let match = response.range(of: "開放性[^0-9]*(\\d+)", options: .regularExpression) {
+            let numberPart = response[match].filter { $0.isNumber }
+            if let value = Int(numberPart) {
+                openness = min(100, max(0, value))
+            }
+        }
+        
+        // 解析親和性
+        if let match = response.range(of: "親和性[^0-9]*(\\d+)", options: .regularExpression) {
+            let numberPart = response[match].filter { $0.isNumber }
+            if let value = Int(numberPart) {
+                agreeableness = min(100, max(0, value))
+            }
+        }
+        
+        // 解析責任感
+        if let match = response.range(of: "責任感[^0-9]*(\\d+)", options: .regularExpression) {
+            let numberPart = response[match].filter { $0.isNumber }
+            if let value = Int(numberPart) {
+                conscientiousness = min(100, max(0, value))
+            }
+        }
+        
         return PersonalityAnalysis(
-            extraversion: 50,
-            stability: 50,
-            openness: 50,
-            agreeableness: 50,
-            conscientiousness: 50,
+            extraversion: extraversion,
+            stability: stability,
+            openness: openness,
+            agreeableness: agreeableness,
+            conscientiousness: conscientiousness,
             summary: response,
             timestamp: Date()
         )
